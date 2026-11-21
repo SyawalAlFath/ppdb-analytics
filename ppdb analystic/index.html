@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>PPDB Analytics</title>
+
+  <!-- Supabase client -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+
+  <!-- jsPDF -->
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+
+<body>
+  <!-- HALAMAN LOGIN ADMIN -->
+  <section id="loginPage" class="auth-page">
+    <div class="auth-brand">PPDB Analytics</div>
+
+    <div class="auth-wrapper">
+      <div class="auth-card">
+        <div class="auth-icon">PA</div>
+
+        <h1>Masuk ke PPDB Analytics</h1>
+        <p>Gunakan akun Admin PPDB yang telah terdaftar.</p>
+
+        <form id="loginForm">
+          <label for="loginEmail">Alamat Email</label>
+          <input type="email" id="loginEmail" placeholder="admin@sekolah.sch.id" autocomplete="username" required />
+
+          <label for="loginPassword">Kata Sandi</label>
+          <input type="password" id="loginPassword" placeholder="Masukkan kata sandi" autocomplete="current-password"
+            required />
+
+          <button type="submit" class="auth-button">
+            Masuk ke Dashboard &rarr;
+          </button>
+        </form>
+
+        <p class="auth-link">
+          <button type="button" id="forgotPasswordButton">Lupa kata sandi?</button>
+        </p>
+        <p class="auth-link">
+          Akses hanya untuk akun Admin PPDB yang telah diizinkan.
+        </p>
+      </div>
+    </div>
+
+    <div class="auth-footer">
+      &copy; 2026 PPDB Analytics · SMP Negeri 5 Depok
+    </div>
+  </section>
+
+  <!-- HALAMAN RESET PASSWORD: ditampilkan setelah tautan pemulihan dari email dibuka -->
+  <section id="resetPasswordPage" class="auth-page hidden">
+    <div class="auth-brand">PPDB Analytics</div>
+    <div class="auth-wrapper">
+      <div class="auth-card">
+        <div class="auth-icon">PA</div>
+        <h1>Buat Kata Sandi Baru</h1>
+        <p>Masukkan kata sandi baru untuk akun Admin PPDB kamu.</p>
+        <form id="resetPasswordForm">
+          <label for="newPassword">Kata Sandi Baru</label>
+          <input type="password" id="newPassword" placeholder="Minimal 8 karakter" autocomplete="new-password" minlength="8" required />
+          <label for="confirmNewPassword">Konfirmasi Kata Sandi</label>
+          <input type="password" id="confirmNewPassword" placeholder="Ulangi kata sandi baru" autocomplete="new-password" minlength="8" required />
+          <button type="submit" class="auth-button">Simpan Kata Sandi Baru</button>
+        </form>
+        <p class="auth-link">Gunakan kata sandi baru ini saat masuk kembali.</p>
+      </div>
+    </div>
+    <div class="auth-footer">&copy; 2026 PPDB Analytics · SMP Negeri 5 Depok</div>
+  </section>
+
+  <!-- DASHBOARD PAGE -->
+  <section id="dashboardPage" class="dashboard-page hidden">
+    <aside class="sidebar">
+      <div class="sidebar-main">
+
+        <div class="brand">
+          <div class="logo">PA</div>
+          <div>
+            <h2>PPDB Analytics</h2>
+            <p>Analitik Penerimaan Siswa</p>
+          </div>
+        </div>
+
+        <nav class="menu">
+          <button type="button" class="menu-item active" data-page="overview">Ringkasan</button>
+          <button type="button" class="menu-item" data-page="channel">Analisis Sumber</button>
+          <button type="button" class="menu-item" data-page="funnel">Tahapan PPDB</button>
+          <button type="button" class="menu-item" data-page="applicants">Calon Pendaftar</button>
+          <button type="button" class="menu-item" data-page="accepted">Diterima</button>
+          <button type="button" class="menu-item" data-page="rejected">Ditolak</button>
+          <button type="button" class="menu-item" data-page="reenrollments">Daftar Ulang</button>
+          <button type="button" class="menu-item" data-page="table">Tabel Data</button>
+                </nav>
+
+      </div>
+
+      <div class="sidebar-bottom">
+        <button type="button" id="logoutButton">Keluar</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="dashboard-header">
+
+        <div class="filter-group">
+          <select id="channelFilter">
+            <option value="all">Semua Sumber</option>
+            <option value="Google">Google</option>
+            <option value="Instagram">Instagram</option>
+            <option value="Facebook">Facebook</option>
+            <option value="TikTok">TikTok</option>\n
+          </select>
+
+          <select id="dateFilter">
+            <option value="7">7 Hari Terakhir</option>
+            <option value="30">30 Hari Terakhir</option>
+            <option value="365">1 Tahun Terakhir</option>
+          </select>
+        </div>
+
+        <div class="header-actions">
+          <div class="avatar" title="Profil">
+            <svg class="avatar-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20 21a8 8 0 0 0-16 0" />
+              <circle cx="12" cy="7" r="4" />
+            </svg>
+          </div>
+        </div>
+      </header>
+
+      <section id="app">
+        <!-- Isi dashboard akan dirender dari js/main.js -->
+      </section>
+    </main>
+
+    <!-- CHATBOT PPDB -->
+    <div id="chatbotWidget" class="chatbot-widget">
+      <button type="button" id="chatbotToggle" class="chatbot-toggle" aria-label="Buka Asisten Analitik PPDB">
+        💬
+      </button>
+
+      <div id="chatbotPanel" class="chatbot-panel hidden">
+        <div class="chatbot-header">
+          <div class="chatbot-header-info">
+            <div class="chatbot-avatar">AI</div>
+            <div class="chatbot-header-text">
+              <h3>Asisten Analitik</h3>
+              <span>PPDB Analytics · SMP Negeri 5 Depok</span>
+            </div>
+          </div>
+
+          <button type="button" id="chatbotClose" class="chatbot-close" aria-label="Tutup chatbot">
+            &times;
+          </button>
+        </div>
+
+        <div id="chatbotMessages" class="chatbot-messages">
+          <div class="chatbot-message bot">
+            Halo! Saya Asisten Analitik PPDB. Saya siap membantu membaca dan menjelaskan performa kampanye, sumber
+            traffic, pengunjung, calon pendaftar, hasil seleksi, serta daftar ulang pada dashboard ini.
+          </div>
+
+          <div class="chatbot-suggestions">
+            <p class="chatbot-suggestions-title">Coba tanyakan</p>
+
+            <button type="button" class="chatbot-suggestion">
+              Berapa total pengunjung website?
+            </button>
+
+            <button type="button" class="chatbot-suggestion">
+              Platform mana yang menghasilkan traffic terbanyak?
+            </button>
+
+            <button type="button" class="chatbot-suggestion">
+              Bagaimana performa kampanye iklan?
+            </button>
+
+            <button type="button" class="chatbot-suggestion">
+              Berapa jumlah calon pendaftar dan pendaftar?
+            </button>
+
+            <button type="button" class="chatbot-suggestion">
+              Bagaimana hasil seleksi dan daftar ulang?
+            </button>
+          </div>
+        </div>
+
+        <form id="chatbotForm" class="chatbot-input-area">
+          <input type="text" id="chatbotInput" placeholder="Tanyakan sesuatu tentang data analitik..."
+            autocomplete="off" required />
+
+          <button type="submit" id="chatbotSend">
+            Kirim
+          </button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- JavaScript -->
+  <script src="js/data_funnel.js"></script>
+  <script src="js/main.js"></script>
+</body>
+
+</html>

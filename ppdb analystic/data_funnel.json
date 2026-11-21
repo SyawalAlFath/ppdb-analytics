@@ -1,0 +1,36 @@
+{
+  "metadata": {
+    "project_name": "PPDB Analytics SMP Negeri 5 Depok",
+    "generated_by": "Data Supabase"
+  },
+  "funnel_stages": [
+    "Pengunjung",
+    "Pendaftar",
+    "Diterima",
+    "Daftar Ulang"
+  ],
+  "funnel_data": [
+    1700,
+    8,
+    0,
+    0
+  ],
+  "sources": [
+    {
+      "name": "Google",
+      "pengunjung": 500
+    },
+    {
+      "name": "Instagram",
+      "pengunjung": 450
+    },
+    {
+      "name": "Facebook",
+      "pengunjung": 300
+    },
+    {
+      "name": "TikTok",
+      "pengunjung": 450
+    }
+  ]
+}
