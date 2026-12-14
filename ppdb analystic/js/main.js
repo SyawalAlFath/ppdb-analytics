@@ -12,6 +12,7 @@ let actualRegistrationRows = [];
 
 const SUPABASE_URL = "https://bwpjlnauacvuhnaejnhf.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_Klz29xIRwjJyeU6Vl1liTw_BenFpYNV";
+const PPDB_STATUS_WEBHOOK_URL = "https://bankable-pretended-spore.ngrok-free.dev/webhook/ppdb-status-seleksi";
 
 const CHANNEL_TRAFFIC_KEYS = {
   Google: "google",
@@ -2962,14 +2963,59 @@ function renderApplicantManagement(filter) {
 async function saveSelectionResult(registrationId, status) {
   const text=status==="accepted"?"menerima":"menolak";
   if(!confirm(`Yakin ingin ${text} calon peserta didik ini?`)) return;
+
+  let previousStatus = "pending";
+  let savedSelection;
   try {
     const client=createSupabaseClient();
-    const {error}=await client.from("selection_results").upsert({registration_id:registrationId,selection_status:status,announcement_date:new Date().toISOString(),notes:status==="accepted"?"Diterima oleh Admin PPDB":"Tidak diterima oleh Admin PPDB"},{onConflict:"registration_id"});
+    const {data:previousSelection,error:previousError}=await client.from("selection_results").select("selection_status").eq("registration_id",registrationId).maybeSingle();
+    if(previousError) throw previousError;
+    previousStatus=previousSelection?.selection_status || "pending";
+    if(previousStatus===status) {
+      alert(`Status sudah ${status === "accepted" ? "Diterima" : "Ditolak"}. Email tidak dikirim ulang.`);
+      return;
+    }
+    const {data,error}=await client.from("selection_results").upsert({registration_id:registrationId,selection_status:status,announcement_date:new Date().toISOString(),notes:status==="accepted"?"Diterima oleh Admin PPDB":"Tidak diterima oleh Admin PPDB"},{onConflict:"registration_id"}).select("registration_id,selection_status,announcement_date,notes").single();
     if(error) throw error;
-    await fetchEduFunnelData();
-    renderPage(status==="accepted"?"accepted":"rejected");
-    alert(`Status calon peserta didik berhasil diubah menjadi ${status==="accepted"?"Diterima":"Ditolak"}.`);
+    savedSelection=data;
   } catch(error) { console.error(error); alert(`Gagal menyimpan hasil seleksi: ${error.message}`); }
+  if (!savedSelection) return;
+
+  try {
+    await fetchEduFunnelData();
+  } catch (error) {
+    console.error("Status tersimpan, tetapi data dashboard gagal diperbarui:", error);
+  }
+  renderPage(status==="accepted"?"accepted":"rejected");
+
+  try {
+    const client=createSupabaseClient();
+    const {data:sessionData,error:sessionError}=await client.auth.getSession();
+    if(sessionError) throw sessionError;
+    const accessToken=sessionData.session?.access_token;
+    if(!accessToken) throw new Error("Sesi admin tidak tersedia. Silakan login kembali.");
+
+    const response=await fetch(PPDB_STATUS_WEBHOOK_URL,{
+      method:"POST",
+      headers:{"Content-Type":"application/json","Authorization":`Bearer ${accessToken}`},
+      body:JSON.stringify({
+        registration_id:registrationId,
+        selection_status:status,
+        previous_status:previousStatus,
+        announcement_date:savedSelection.announcement_date
+      })
+    });
+    let result;
+    try { result=await response.json(); }
+    catch { throw new Error("Respons workflow n8n tidak dapat dibaca."); }
+    if(!response.ok || result.success!==true) {
+      throw new Error(result.message || "Workflow n8n gagal mengirim email.");
+    }
+    alert(`Status berhasil diubah menjadi ${status==="accepted"?"Diterima":"Ditolak"} dan email Gmail berhasil dikirim.`);
+  } catch(error) {
+    console.error("Status tersimpan, tetapi email status seleksi gagal dikirim:",error);
+    alert(`Status berhasil diubah menjadi ${status==="accepted"?"Diterima":"Ditolak"}, tetapi email notifikasi gagal dikirim. ${error.message}`);
+  }
 }
 function renderReenrollmentManagement() {
   const accepted=ppdbAdminRecords.filter(r=>r.selection_status==="accepted");

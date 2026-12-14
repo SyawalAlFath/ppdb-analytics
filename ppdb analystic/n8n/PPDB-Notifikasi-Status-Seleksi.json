@@ -1,0 +1,611 @@
+{
+  "name": "PPDB - Notifikasi Status Seleksi",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ppdb-status-seleksi",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "id": "70b58d56-3a0d-47e5-9b91-b8f7c779f2d1",
+      "name": "Webhook Status Seleksi",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        240
+      ],
+      "webhookId": "8bbf31aa-f7a4-4ac7-a5fa-1c2e3c4789de"
+    },
+    {
+      "parameters": {
+        "url": "https://bwpjlnauacvuhnaejnhf.supabase.co/auth/v1/user",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "sb_publishable_Klz29xIRwjJyeU6Vl1liTw_BenFpYNV"
+            },
+            {
+              "name": "Authorization",
+              "value": "={{ $('Webhook Status Seleksi').first().json.headers.authorization }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "3504f4d9-62c8-40ad-bc91-39a9f52f91fb",
+      "name": "Verifikasi Sesi Supabase",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        240,
+        240
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "6ff157dc-85e0-4f93-8c5a-e5d3dc0f9ccd",
+              "leftValue": "={{ $json.id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "fc109e96-a743-42dc-b7b9-2ae3f39da8d7",
+      "name": "Sesi Valid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        480,
+        240
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "url": "={{ 'https://bwpjlnauacvuhnaejnhf.supabase.co/rest/v1/ppdb_admins?user_id=eq.' + $('Verifikasi Sesi Supabase').first().json.id + '&is_active=eq.true&select=user_id,role,is_active' }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "sb_publishable_Klz29xIRwjJyeU6Vl1liTw_BenFpYNV"
+            },
+            {
+              "name": "Authorization",
+              "value": "={{ $('Webhook Status Seleksi').first().json.headers.authorization }}"
+            },
+            {
+              "name": "Accept",
+              "value": "application/vnd.pgrst.object+json"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "f2b485d4-92a0-4c93-a1fa-22908248a026",
+      "name": "Periksa Admin Aktif",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        720,
+        160
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "e0f19e70-63ab-4da1-9b51-168d1224d7d6",
+              "leftValue": "={{ $json.is_active === true && ['super_admin', 'admin_ppdb'].includes($json.role) ? 'yes' : 'no' }}",
+              "rightValue": "yes",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "2953a10d-1ecf-4372-918a-fd2b790d9e7f",
+      "name": "Admin PPDB Aktif?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        960,
+        160
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "url": "={{ 'https://bwpjlnauacvuhnaejnhf.supabase.co/rest/v1/selection_results?registration_id=eq.' + $('Webhook Status Seleksi').first().json.body.registration_id + '&select=registration_id,selection_status,announcement_date,notes' }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "sb_publishable_Klz29xIRwjJyeU6Vl1liTw_BenFpYNV"
+            },
+            {
+              "name": "Authorization",
+              "value": "={{ $('Webhook Status Seleksi').first().json.headers.authorization }}"
+            },
+            {
+              "name": "Accept",
+              "value": "application/vnd.pgrst.object+json"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a6645e2f-b9db-4367-bf3b-27fc2728849f",
+      "name": "Ambil Status Tersimpan",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1200,
+        80
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const request = $('Webhook Status Seleksi').first().json.body || {};\nconst current = $json;\nconst allowedStatuses = ['accepted', 'rejected'];\n\nif (!request.registration_id) throw new Error('Nomor pendaftaran tidak ditemukan.');\nif (!allowedStatuses.includes(request.selection_status)) throw new Error('Status seleksi tidak valid.');\nif (request.previous_status === request.selection_status) throw new Error('Status tidak berubah; email tidak dikirim ulang.');\nif (current.selection_status !== request.selection_status) throw new Error('Status di Supabase berbeda dari permintaan.');\n\nconst requestedDate = Date.parse(request.announcement_date || '');\nconst storedDate = Date.parse(current.announcement_date || '');\nif (!Number.isFinite(requestedDate) || requestedDate !== storedDate) {\n  throw new Error('Perubahan status sudah kedaluwarsa atau digantikan perubahan lain.');\n}\n\nreturn {\n  json: {\n    registration_id: current.registration_id,\n    selection_status: current.selection_status,\n    announcement_date: current.announcement_date,\n    notes: current.notes || ''\n  }\n};"
+      },
+      "id": "e24ea4cf-572a-4ac5-86fc-0bbb83574971",
+      "name": "Validasi Perubahan Status",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1440,
+        80
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "url": "={{ 'https://bwpjlnauacvuhnaejnhf.supabase.co/rest/v1/registrations?id=eq.' + $('Validasi Perubahan Status').first().json.registration_id + '&select=id,registration_code,lead_id' }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "sb_publishable_Klz29xIRwjJyeU6Vl1liTw_BenFpYNV"
+            },
+            {
+              "name": "Authorization",
+              "value": "={{ $('Webhook Status Seleksi').first().json.headers.authorization }}"
+            },
+            {
+              "name": "Accept",
+              "value": "application/vnd.pgrst.object+json"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "3d8a4ecf-0013-4987-b7d0-947ab980c4ac",
+      "name": "Ambil Nomor Pendaftaran",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1680,
+        0
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "url": "={{ 'https://bwpjlnauacvuhnaejnhf.supabase.co/rest/v1/leads?id=eq.' + $('Ambil Nomor Pendaftaran').first().json.lead_id + '&select=full_name,contact_email' }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "sb_publishable_Klz29xIRwjJyeU6Vl1liTw_BenFpYNV"
+            },
+            {
+              "name": "Authorization",
+              "value": "={{ $('Webhook Status Seleksi').first().json.headers.authorization }}"
+            },
+            {
+              "name": "Accept",
+              "value": "application/vnd.pgrst.object+json"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "7a65ad5c-a64b-4167-a6fa-cc142d111a74",
+      "name": "Ambil Data Calon Siswa",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1920,
+        0
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const selection = $('Validasi Perubahan Status').first().json;\nconst registration = $('Ambil Nomor Pendaftaran').first().json;\nconst applicant = $json;\nconst escapeHtml = value => String(value ?? '').replace(/[&<>\\\"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','\\\"':'&quot;',\"'\":'&#39;'}[char]));\n\nif (!applicant.contact_email) throw new Error('Email calon siswa tidak tersedia.');\nconst accepted = selection.selection_status === 'accepted';\nconst statusLabel = accepted ? 'DITERIMA' : 'TIDAK DITERIMA';\nconst dateLabel = new Date(selection.announcement_date).toLocaleDateString('id-ID', {day:'numeric', month:'long', year:'numeric', timeZone:'Asia/Jakarta'});\nconst name = escapeHtml(applicant.full_name || 'Calon peserta didik');\nconst registrationCode = escapeHtml(registration.registration_code || '-');\nconst color = accepted ? '#166534' : '#b42318';\nconst statusBackground = accepted ? '#f0fdf4' : '#fef2f2';\nconst opening = accepted\n  ? 'Selamat! Berdasarkan hasil seleksi PPDB SMP Negeri 5 Depok, kamu dinyatakan <strong>DITERIMA</strong>.'\n  : 'Terima kasih telah mengikuti proses PPDB. Berdasarkan hasil seleksi, pendaftaran kamu <strong>TIDAK DITERIMA</strong> di SMP Negeri 5 Depok.';\nconst nextStep = accepted\n  ? 'Silakan masuk ke Portal Siswa untuk melihat informasi dan tahapan daftar ulang.'\n  : 'Silakan buka Portal Siswa untuk melihat status terbaru dan catatan seleksi.';\nconst message = `<div style=\"font-family:Arial,sans-serif;max-width:600px;margin:auto;color:#333;line-height:1.6\"><h2 style=\"color:${color}\">Pembaruan Status Seleksi PPDB</h2><p>Yth. ${name},</p><p>${opening}</p><div style=\"background:${statusBackground};padding:16px;border-radius:8px;margin:20px 0\"><p style=\"margin:0;color:#666\">Hasil Seleksi</p><strong style=\"font-size:20px;color:${color}\">${statusLabel}</strong></div><p><strong>Nomor pendaftaran:</strong> ${registrationCode}<br><strong>Tanggal pengumuman:</strong> ${dateLabel}</p><p>${nextStep}</p><p>Hormat kami,<br><strong>Panitia PPDB SMP Negeri 5 Depok</strong></p><hr><small>Email otomatis dari Portal PPDB SMP Negeri 5 Depok.</small></div>`;\n\nreturn {\n  json: {\n    email: applicant.contact_email,\n    subject: 'Pembaruan Status Seleksi PPDB Anda',\n    message\n  }\n};"
+      },
+      "id": "c775c15a-8063-4cda-846d-dd0eb0b034cc",
+      "name": "Susun Email Status",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2160,
+        0
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.email }}",
+        "subject": "={{ $json.subject }}",
+        "message": "={{ $json.message }}",
+        "options": {}
+      },
+      "id": "c2c00534-09ad-4df5-b1f9-812b2a7e6b58",
+      "name": "Kirim Email Status via Gmail",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        2400,
+        0
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "ZrkzXDSbXYnqmVkm",
+          "name": "Gmail account 2"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ success: true, email_sent: true, message: 'Email status seleksi berhasil dikirim.' }) }}",
+        "options": {}
+      },
+      "id": "a3545563-bc6f-435e-86f2-1a5d4c4eb244",
+      "name": "Respons Berhasil",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        2640,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ success: false, email_sent: false, message: 'Sesi admin tidak valid atau sudah kedaluwarsa.' }) }}",
+        "options": {}
+      },
+      "id": "0c5428d1-bad8-449e-8908-c7c9ec784b12",
+      "name": "Respons Sesi Tidak Valid",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        720,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ success: false, email_sent: false, message: 'Pengguna tidak terdaftar sebagai Admin PPDB aktif.' }) }}",
+        "options": {}
+      },
+      "id": "44400614-4d31-4734-b5e5-9db0378bcc5a",
+      "name": "Respons Bukan Admin Aktif",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1200,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ success: false, email_sent: false, message: 'Status seleksi gagal divalidasi. Periksa status dan coba kembali.' }) }}",
+        "options": {}
+      },
+      "id": "f59d064d-21f9-41c0-bd5e-294077ddcb3c",
+      "name": "Respons Status Tidak Valid",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1680,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ success: false, email_sent: false, message: 'Data calon siswa tidak dapat dibaca dari Supabase.' }) }}",
+        "options": {}
+      },
+      "id": "22ccff93-2588-4b35-bae5-51e7d2e15c0b",
+      "name": "Respons Data Supabase Gagal",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        2160,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ success: false, email_sent: false, message: 'Email Gmail gagal dikirim. Periksa koneksi akun Gmail di n8n.' }) }}",
+        "options": {}
+      },
+      "id": "d3675017-b142-4bf7-9bf3-754e5636e76b",
+      "name": "Respons Email Gagal",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        2640,
+        240
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook Status Seleksi": {
+      "main": [
+        [
+          {
+            "node": "Verifikasi Sesi Supabase",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verifikasi Sesi Supabase": {
+      "main": [
+        [
+          {
+            "node": "Sesi Valid?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respons Sesi Tidak Valid",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sesi Valid?": {
+      "main": [
+        [
+          {
+            "node": "Periksa Admin Aktif",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respons Sesi Tidak Valid",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respons Sesi Tidak Valid",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Periksa Admin Aktif": {
+      "main": [
+        [
+          {
+            "node": "Admin PPDB Aktif?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respons Bukan Admin Aktif",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Admin PPDB Aktif?": {
+      "main": [
+        [
+          {
+            "node": "Ambil Status Tersimpan",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respons Bukan Admin Aktif",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respons Bukan Admin Aktif",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ambil Status Tersimpan": {
+      "main": [
+        [
+          {
+            "node": "Validasi Perubahan Status",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respons Status Tidak Valid",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validasi Perubahan Status": {
+      "main": [
+        [
+          {
+            "node": "Ambil Nomor Pendaftaran",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respons Status Tidak Valid",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ambil Nomor Pendaftaran": {
+      "main": [
+        [
+          {
+            "node": "Ambil Data Calon Siswa",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respons Data Supabase Gagal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ambil Data Calon Siswa": {
+      "main": [
+        [
+          {
+            "node": "Susun Email Status",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respons Data Supabase Gagal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Susun Email Status": {
+      "main": [
+        [
+          {
+            "node": "Kirim Email Status via Gmail",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respons Data Supabase Gagal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Kirim Email Status via Gmail": {
+      "main": [
+        [
+          {
+            "node": "Respons Berhasil",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respons Email Gagal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveExecutionProgress": false
+  },
+  "versionId": "70c5986a-65cb-4c51-92e4-82b3f7a41c99",
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "tags": []
+}
